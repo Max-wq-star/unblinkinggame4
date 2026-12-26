@@ -1,0 +1,84 @@
+# Unblinking
+
+A dark-fantasy VR game for Meta Quest. It runs in the Quest's own Browser (WebXR), so there is nothing to install or sideload.
+
+## Play it on a Quest
+
+The headset only allows VR on an `https://` address.
+
+1. **On your own:** put the contents of `dist/` on any https web host that takes plain files.
+2. In the headset, open that address in Browser and press **Enter VR**.
+
+**With friends (up to 8):** groups need the small server, so host this whole folder on something that runs Node:
+
+```
+npm install
+npm run build
+npm start          # serves the game and the groups on PORT (default 8080)
+```
+
+Put it behind https. One player opens a group from the pack menu, the others type the six-digit code.
+
+## Controls
+
+Only the buttons a Quest controller has:
+
+| | |
+|---|---|
+| Swing your arms | Move. Harder swings go faster |
+| Push both hands down | Jump |
+| Grip | Grab, draw, sheathe, take things |
+| Trigger | Hold to charge a swing. Use an item. Press menu buttons |
+| A or X | Dash |
+| B | Weapon power. Costs mana (the blue bar on your wrist) |
+| Y | Backpack, map, group, settings, save |
+
+The sword is in the sheath at your left hip. Block by putting the blade in the way, then hit back within a second to stun.
+Mana comes back when you kill with normal hits.
+
+**Stormbound Hammer:** hold the trigger, swing and let go of the grip to throw it; it comes back. After upgrades: B with the hammer over your head pulls you up and you crash down; B with it held forward sends out a line of lightning; later the landing sends lightning too; the last upgrade turns it gold.
+
+**Astral Rings:** punch to throw. After upgrades they follow your hand, catch attacks (trigger throws them back), can be stood on, and at the last level grip locks them in place and B fires a laser.
+
+**Join randoms** is on the start page and in the pack's Group tab. With strangers your voice is off until you turn it on.
+
+## Owner, mods and bans
+
+Set an environment variable `ADMIN_KEY` (12 characters or more, kept secret, never in the code) on the host. Then open the game once on your own device with `?owner` on the end of the address, type the key and press **Unlock**. That device now has:
+
+- an **Admin** tab in the backpack menu: ban requests, players in your group, bans, mods, public groups
+- for each player or request: kick (out of that group for five minutes), or ban for an hour, a day, 7 days or forever
+- a way into full groups, without using up a place
+- a red "Owner" title over your name, with a button to hide it. Hidden, other players' headsets are not told either
+- **The Last Blink**: summon it from the Admin tab, hold the trigger until it glows, and hit a player. The button beside it sets what a hit does, from a kick to a permanent ban
+
+Mods get a gold "Mod" title and a **Report** button in the Group tab. They cannot ban; you decide.
+
+Bans cover the device, and the network address for 30 days (stored scrambled). The list is kept on the owner's device, because free hosts forget everything when they sleep. Changing `ADMIN_KEY` signs out every owner device and ends all mod notes the owner's list does not restore. Rules live in `server/staff.mjs`.
+
+## Changing things
+
+| To change | Look in |
+|---|---|
+| How creatures look, and their hitboxes | `src/combat/creatures.js` |
+| Creature health, speed, attacks | `src/combat/bestiary.js` |
+| Weapons and items | `src/game/items.js`, `src/game/models.js` |
+| Boss music | `src/core/music.js` |
+| Hammer and rings | `src/player/storm.js`, costs in `src/game/items.js` |
+| Places, paths, encounters, chests | `src/world/places.js` |
+| Villagers and dialogue | `src/world/npc.js`, `src/game/story.js` |
+
+`npm run build` first sculpts the models into `static/models.bin` (about 40 seconds, only when a model changed).
+
+Hitboxes are attached to body parts with `M.hit(part, position, radius, damageMultiplier)`, so they follow the animation.
+After changing a creature's arms or weapon, run `npm run build && node test/reach.mjs --write && npm run build` so its attacks only hurt as far as they visibly reach.
+
+`npm test` runs every check. `node test/models.mjs <folder>` photographs each creature with and without its hitboxes and prints how well they fit.
+
+## Known limits
+
+- A determined person can get round a ban by clearing the browser and changing network. Others on a banned person's home network are caught too, for 30 days.
+- It is a web game, not a Horizon Store app.
+- The realistic models have not been timed on a physical headset. Detail drops by itself if the headset falls behind; Settings > Detail > Light forces it.
+- Voice connects players directly. On some strict networks it will not connect; everything else in the group still works.
+- Saves live in the headset's Browser. Clearing its site data deletes them.

@@ -1,0 +1,12 @@
+import { chromium, serve, open } from './lib.mjs'; import fs from 'node:fs'; const out = process.argv[2]; const s = await serve(), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await open(b, s.url, { vp: { width: 800, height: 500 } }); await p.addScriptTag({ content: fs.readFileSync('test/bot.js', 'utf8') });
+const ev = f => p.evaluate(f); await ev(() => { const G = window.G = __game; G.renderer.setAnimationLoop(null); G.start(0, 'Ash'); document.body.classList.add('playing'); window.B = new Bot(G); window.hints = []; const h = G.ui.hint.bind(G.ui); G.ui.hint = (t, s) => { hints.push(t); h(t, s); }; window.snap = () => G.renderer.render(G.scene, G.camera); });
+const step = async (n, f) => { const r = await ev(f); console.log(n, JSON.stringify(r)); if (out) { await ev(() => snap()); await p.screenshot({ path: `${out}/t_${n}.png` }); } };
+await step('idle', () => { B.run(B.wait(1)); const a = B.where(); B.run(B.wait(1)); return { a, b: B.where(), look: G.player.yaw }; });
+await step('armswing', () => { const a = B.where(); B.look = -Math.PI / 2; B.mode = 'run'; let mx = 0; for (let i = 0; i < 120; i++) { B.tick(); mx = Math.max(mx, G.player.speed); } const b = B.where(); B.mode = 'idle'; B.run(B.wait(1)); return { a, b, stop: B.where(), mx, sp: G.player.speed }; });
+await step('jump', () => { let mx = 0; const y = G.player.pos.y, g = B.jump(); while (!g.next().done) { B.tick(); mx = Math.max(mx, G.player.pos.y - y); } B.mode = 'idle'; for (let i = 0; i < 60; i++) { B.tick(); mx = Math.max(mx, G.player.pos.y - y); } return { mx, land: G.player.pos.y - y }; });
+await step('dash', () => { const a = B.where(); B.run(B.press('Ra')); B.run(B.wait(.4)); return { a, b: B.where() }; });
+await step('draw', () => ({ ok: B.run(B.draw()), id: G.input.R.item?.entry.id, hol: G.save.hol }));
+await step('sheathe', () => { const t = G.player.holG.hip.position; B.mode = 'hands'; const g = B.v(0, 0, 0); for (let i = 0; i < 40; i++) { G.player.holG.hip.getWorldPosition(g); const l = g.sub(G.player.pos).applyQuaternion(B.E(0, -B.look, 0)); B.R = { x: l.x, y: l.y + .05, z: l.z }; B.tick(); } B.btn.Rg = false; B.run(B.wait(.2)); return { hol: G.save.hol, held: !!G.input.R.item }; });
+await step('menuY', () => { B.mode = 'idle'; B.run(B.press('Lb')); B.run(B.wait(.4)); return { open: G.pack.open, cells: G.pack.cells.length, inv: G.save.inv }; });
+await ev(() => { B.run(B.press('Lb')); G.travel('village'); });
+console.log(p.errs.slice(0, 5)); await b.close(); s.stop();
