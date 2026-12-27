@@ -33,6 +33,22 @@ Only the buttons a Quest controller has:
 | B | Weapon power. Costs mana (the blue bar on your wrist) |
 | Y | Backpack, map, group, settings, save |
 
+### On a computer
+
+Press **Play on this screen**. It fills the screen by default (untick that on the start page, or press P).
+
+| | |
+|---|---|
+| W A S D, Shift | Walk, run |
+| Left mouse | Swing. Hold to wind up, let go to release |
+| Right mouse | Block |
+| Space, Q | Jump, dash |
+| 1 to 8, mouse wheel | Hotbar. In the pack, point at something and press a number to move it there |
+| R, G, H | Weapon power, throw, drink |
+| E | Talk, open, pick up. The screen says when it does something |
+| F, C | Draw or put away, kneel or stand |
+| Tab, Esc | Pack, pause and settings (mouse speed, view, sound) |
+
 The sword is in the sheath at your left hip. Block by putting the blade in the way, then hit back within a second to stun.
 Mana comes back when you kill with normal hits.
 
@@ -42,12 +58,30 @@ Mana comes back when you kill with normal hits.
 
 **Join randoms** is on the start page and in the pack's Group tab. With strangers your voice is off until you turn it on.
 
+## Getting around
+
+There are no portals to hunt for. Every place has roads with a lit gateway and a sign; walk through and you are walking in the next place. Thorns close a road, and everything beside it, until the great one guarding it has fallen. The road you need next has a lit eye above its gate. On the mountain, step onto the hanging platform and it carries you to the top.
+
+## Playing against each other
+
+- **Village of Strangers:** follow the red road out of the village, or Group tab > Strangers' village. You are put with whoever else is there. Everyone can hurt everyone, except inside the lantern circle. All weapons are evened out, so upgrades do not decide fights.
+- **Be the Boss:** follow the pink road, or Group tab > Be the boss. Touch a statue to become it. Both triggers, both grips, B and X are its attacks, A dashes, and you strike where you look. The others have five minutes to bring you down. Alone, you practise on lanterns.
+
+## Armor
+
+Five sets of three pieces: leather, iron, crystal, shadow and crowned. Harrow sells some at the forge; chests, high places and bosses hold the rest. Change it in the backpack menu under Armor. A whole set gives an extra power.
+
+## Nightmare mode
+
+Tick it on the start page or in Settings. Darkness, blood, and something that follows you. It is only for your own headset and does not change how hard anything hits.
+
 ## Owner, mods and bans
 
 Set an environment variable `ADMIN_KEY` (12 characters or more, kept secret, never in the code) on the host. Then open the game once on your own device with `?owner` on the end of the address, type the key and press **Unlock**. That device now has:
 
 - an **Admin** tab in the backpack menu: ban requests, players in your group, bans, mods, public groups
 - for each player or request: kick (out of that group for five minutes), or ban for an hour, a day, 7 days or forever
+- everything in the game: all weapons, armor, abilities and places, given once (a copy of the old save is kept first), and a **Spawn** page that places creatures, bosses, items and Hopes
 - a way into full groups, without using up a place
 - a red "Owner" title over your name, with a button to hide it. Hidden, other players' headsets are not told either
 - **The Last Blink**: summon it from the Admin tab, hold the trigger until it glows, and hit a player. The button beside it sets what a hit does, from a kick to a permanent ban
@@ -63,7 +97,12 @@ Bans cover the device, and the network address for 30 days (stored scrambled). T
 | How creatures look, and their hitboxes | `src/combat/creatures.js` |
 | Creature health, speed, attacks | `src/combat/bestiary.js` |
 | Weapons and items | `src/game/items.js`, `src/game/models.js` |
-| Boss music | `src/core/music.js` |
+| Boss music | written in `tools/score/songs.py`, played by `src/core/music.js` |
+| Boss entrances and deaths | `src/combat/drama.js` |
+| The final battle | `src/game/finale.js` |
+| PvP and Be the Boss | `src/game/arena.js` |
+| Nightmare mode | `src/game/dread.js` |
+| Armor | `src/game/armor.js` |
 | Hammer and rings | `src/player/storm.js`, costs in `src/game/items.js` |
 | Places, paths, encounters, chests | `src/world/places.js` |
 | Villagers and dialogue | `src/world/npc.js`, `src/game/story.js` |
